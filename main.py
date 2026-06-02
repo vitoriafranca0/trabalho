@@ -35,7 +35,6 @@ def carregar_veiculos():
         pass
     return veiculos
 
-# essa função salva os dados dos veiculos assim como os de abastecimento no codigo que eu ainda vou fazer
 def salvar_veiculos(veiculos):
     with open(ARQUIVO_VEICULO, "w", encoding="utf-8") as arquivo:
         for placa, dados in veiculos.items():
@@ -83,9 +82,41 @@ def salvar_abastecimento(abastecimento):
                 f"{ab['placa']};{ab['data']};{ab['litros']};{ab['custo']};{ab['km']}\n"
                 )
 
-# Para textar:
-veiculos = carregar_veiculos()
-print(veiculos)
+# CADASTRAMENTO, LISTAR, ATUALIZAR E DELETAR (GRUD): -----------------------------------------------
 
-abastecimentos = carregar_abastecimento()
-print(abastecimentos)
+def cadastrar_veiculo(veiculos):
+    print("\n///////////// CADASTRAR VEÍCULO /////////////")
+
+    placa = input("Placa: ").strip().upper()
+    if placa == "":
+        print("Placa inválida.")
+        return
+
+    if placa in veiculos:
+        print("Já existe um veículo cadastrado com essa placa.")
+        return
+    
+    modelo = input("Modelo: ").strip()
+    if modelo == "":
+        print("Modelo inválido.")
+        return
+    
+    try:
+        km = float(input("Quilometragem inicial: "))
+        if km < 0:
+            print("A quilometragem não pode ser negativa.")
+            return
+    except ValueError:
+        print ("Quilometragem inválida")
+        return
+
+    data = datetime.datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+    # ESSE COMANDO RESGATA A HORA EXATA E RETOMA NO FORMARTO DESEJADO
+
+    veiculos[placa] = {
+        "Modelo": modelo,
+        "km": km, 
+        "data": data
+    }
+    salvar_veiculos(veiculos)
+    print("Veículo cadastrado com sucesso!")
