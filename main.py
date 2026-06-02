@@ -35,8 +35,17 @@ def carregar_veiculos():
         pass
     return veiculos
 
+# essa função salva os dados dos veiculos assim como os de abastecimento no codigo que eu ainda vou fazer
+def salvar_veiculos(veiculos):
+    with open(ARQUIVO_VEICULO, "w", encoding="utf-8") as arquivo:
+        for placa, dados in veiculos.items():
+            arquivo.write(
+                f"{placa}|{dados['modelo']}|{dados['km']}|{dados['data']}\n"
+                )
+
+
 def carregar_abastecimento():
-    abastecimento = []
+    abastecimentos = []
     try:
         with open(ARQUIVO_ABASTECIMENTO, "r", encoding="utf-8") as arquivo:
             for linha in arquivo:
@@ -65,3 +74,18 @@ def carregar_abastecimento():
     except FileNotFoundError:
         pass
     return abastecimentos
+
+    
+def salvar_abastecimento(abastecimento):
+    with open(ARQUIVO_ABASTECIMENTO, "w", encoding="utf-8") as arquivo:
+        for ab in abastecimentos:
+            arquivo.write(
+                f"{ab['placa']};{ab['data']};{ab['litros']};{ab['custo']};{ab['km']}\n"
+                )
+
+# Para textar:
+veiculos = carregar_veiculos()
+print(veiculos)
+
+abastecimentos = carregar_abastecimento()
+print(abastecimentos)
