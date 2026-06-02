@@ -75,12 +75,20 @@ def carregar_abastecimento():
     return abastecimentos
 
     
-def salvar_abastecimento(abastecimento):
+def salvar_abastecimento(abastecimentos):
     with open(ARQUIVO_ABASTECIMENTO, "w", encoding="utf-8") as arquivo:
         for ab in abastecimentos:
             arquivo.write(
                 f"{ab['placa']};{ab['data']};{ab['litros']};{ab['custo']};{ab['km']}\n"
                 )
+
+def obter_abastecimentos_da_placa(abastecimentos, placa):
+    filtrados = []
+
+    for ab in abastecimentos:
+        if ab["placa"] == placa:
+            filtrados.append(ab)
+    return filtrados
 
 # CADASTRAMENTO, LISTAR, ATUALIZAR E DELETAR (GRUD): -----------------------------------------------
 
@@ -114,9 +122,60 @@ def cadastrar_veiculo(veiculos):
     # ESSE COMANDO RESGATA A HORA EXATA E RETOMA NO FORMARTO DESEJADO
 
     veiculos[placa] = {
-        "Modelo": modelo,
+        "modelo": modelo,
         "km": km, 
         "data": data
     }
     salvar_veiculos(veiculos)
     print("Veículo cadastrado com sucesso!")
+
+def listar_veiculos(veiculos, abastecimentos):
+    print("\n///////////// LISTA DE VEÍCULOS /////////////")
+
+    if len(veiculos) == 0:
+        print("Nenhum veículo cadastrado.")
+        return
+    
+    for placa, dados in veiculos.items():
+        modelo = dados["modelo"]
+        km = dados["km"]
+        data = dados["data"]
+
+        total_litros = 0.0
+        total_km = 0.0
+        lista_veiculo = obter_abastecimentos_da_placa(abastecimentos, placa)
+        
+        if len(lista_veiculo) >= 2:
+            km_inicial = lista_veiculo[0]["km"]
+            km_final = lista_veiculo[0]["km"]
+
+        for ab in lista_veiculo:
+            if ab["km"] < km_inicial:
+                km_inicial = ab["km"]
+
+            if ab["km"] > km_final:
+                km_final = ab["km"]
+
+        consumo = 0.0
+        if total_litros > 0:
+            consumo = total_km / total_litros
+
+        print(f"Placa: {placa}")
+        print(f"Modelo: {modelo}")
+        print(f"KM atual: {km:.0f}")
+        print(f"Cadastro: {data}") 
+
+        if consumo > 0:
+            print(f"Consumo médio: {consumo:.2f} km/l")
+        else:
+            print("Consumo médio: sem dados suficientes")
+
+        if km > 20000:
+            print("Alerta: revisão urgente.")
+        elif km > 10000:
+            print("Alerta: revisão preventiva.")
+
+        if random.random() < 0.1:
+            print("Aviso: sensor de óleo com falha simulada.")
+
+        print("-" * 40)
